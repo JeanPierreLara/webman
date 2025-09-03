@@ -1,0 +1,96 @@
+.odd {
+    background-color: #ececec !important;
+}
+
+/*
+.btn {
+    background-color: #8FB542 !important;
+    border: #8FB542 !important;
+    border-radius: 10px !important;
+    color:#fff !important;
+}
+
+.btn:focus {
+    background-color: #8FB542;
+    color: #fff;
+    border: #1A2530;
+}
+
+*/
+
+/* datatables*/
+
+button.dt-button,
+div.dt-button,
+a.dt-button {
+    border-radius: 0px !important;
+    background-color: #1A2530 !important;
+    border: 1px solid #1A2530 !important;
+    color: #1A2530 !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    border-radius: 5px !important;
+    
+}
+
+#tblistadoCliente {
+    width: 100% !important;
+}
+
+
+/*estilos para modificar plantilla LTADMIN*/
+
+.sidebar-menu li a {
+    color: #fff !important;
+}
+
+.treeview-menu li a {
+    color: #fff !important;
+    background-color: #858585 !important;
+}
+
+.sidebar-menu li a:hover {
+    background-color: #fff !important;
+    color: #3D3D3C !important;
+}
+
+.sidebar-menu li a:focus {
+    background-color: #1A2530 !important;
+    color: #fff !important;
+}
+
+.skin-blue .sidebar-menu>li.menu-open>a {
+    background-color: #1A2530 !important;
+    color: #fff !important;
+}
+
+.sidebar-toggle:hover {
+    background-color: #1A2530 !important;
+}
+
+
+/* galeria */
+
+.imageView .optionImageView{
+    display : none;
+}
+
+.imageView{
+    width: 100%;
+    border-radius: 7px;
+    height: 150px;
+}
+
+.imageView:hover > .optionImageView{
+    display: block;
+}
+
+.btn-primary {
+    background-color: #00679e !important;
+    color: #fff;
+}
+
+.btn-primary:hover{
+    background-color: #1b91d0 !important;
+    color: #fff;
+}
