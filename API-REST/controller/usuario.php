@@ -82,7 +82,7 @@ switch ($_GET["op"]){
 
 		if($rspta!=null){
 		    
-			echo 'https://qubit.imbamanager.com/views/escritorio.php?date_ini=2019-03-13&date_fin='.strftime("%Y-%m-%d",time()).'&origen=&hora_ini=00:00&hora_fin=23:59';			
+			echo 'http://localhost/webman/views/escritorio.php?date_ini=2019-03-13&date_fin='.strftime("%Y-%m-%d",time()).'&origen=&hora_ini=00:00&hora_fin=23:59';			
 
 		}else{
 			echo 'false';
@@ -96,7 +96,7 @@ switch ($_GET["op"]){
 		//destruyemos la sesion
 		session_destroy();
 		//redireccionamos al login
-		header("Location: https://qubit.imbamanager.com/");
+		header("Location: http://localhost/webman");
 	break;
 
 }

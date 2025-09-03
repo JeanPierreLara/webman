@@ -1,13 +1,13 @@
 <?php
 
 //Ip de la pc servidor de base de datos
-define("DB_HOST","db5010589719.hosting-data.io:3306");
+define("DB_HOST","74.208.50.50");
 
 //Nombre de la base de datos
-define("DB_NAME", "dbs8963108");
+define("DB_NAME", "webman");
 
 //Usuario de la base de datos
-define("DB_USERNAME", "dbu316143");
+define("DB_USERNAME", "administrador");
 
 //Contraseña del usuario de la base de datos
 define("DB_PASSWORD", "Je@npierre14");
@@ -16,5 +16,5 @@ define("DB_PASSWORD", "Je@npierre14");
 define("DB_ENCODE","utf8");
 
 //Definimos una constante como nombre del proyecto
-define("PRO_NOMBRE","qubit");
+define("PRO_NOMBRE","webman");
 ?>
