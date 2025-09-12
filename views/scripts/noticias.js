@@ -1,5 +1,7 @@
 // variable para asignar a datatable
 var tabla;
+var quill;
+const BASE = (window.env && window.env.BASE_URL) ? window.env.BASE_URL : "";
 
 function init() {
     mostrarform(false);
@@ -14,16 +16,34 @@ function init() {
         addImage(e); 
     });
 
-    $("#tipo").change(function(){
-        if($("#tipo").val() == "2"){
-            $("#containerEventDate").show();
-            $("#containerEventDate #date").prop("required", true); 
-        }else{
-            $("#containerEventDate").hide();
-            $("#containerEventDate #date").prop("required", false); 
-        }
-    })
+    setCategorias();
 
+    $("#tipo").change(function(){
+        const txt = $("#tipo option:selected").text().toUpperCase();
+        if (txt.includes("EVENTO")) {
+            $("#containerEventDate").show();
+            $("#containerEventDate #date").prop("required", true);
+        } else {
+            $("#containerEventDate").hide();
+            $("#containerEventDate #date").prop("required", false);
+            $("#date").val("");
+        }
+    });
+
+    quill = new Quill('#editor', {
+        theme: 'snow',
+        placeholder: 'Escribe el contenido de la página...',
+        modules: {
+            toolbar: [
+                [{ header: [1,2,3,false] }],
+                ['bold','italic','underline','strike'],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                ['link','image','blockquote','code-block'],
+                [{ align: [] }], [{ color: [] }, { background: [] }],
+                ['clean']
+            ]
+        }
+    });
 }
 
 //Función mostrar formulario
@@ -47,7 +67,7 @@ function limpiar() {
     $("#titulo").val("");
     $("#tipo").val("")
     $("#resumen").val("");
-    $("#contenido").val("");
+    if (quill) quill.setContents([]);
     $("#date").val("");
     $("#headImageUrl").val("");
 }
@@ -62,11 +82,17 @@ function guardar(e) {
 
     e.preventDefault(); // para que no se active el eventro predeterminado
 
-    var desc = CKEDITOR.instances['contenido'].getData();
-    console.log("EDITOR",desc);
+    var desc = quill.root.innerHTML;
+    console.log("EDITOR (quill HTML)", desc);
 
     var formData = new FormData($("#formulario")[0]);
-    formData.append("contenido",desc)
+    formData.set("contenido", desc);
+
+    let head = ($("#headImageUrl").val() || "").trim();
+    if (BASE && head.startsWith(BASE)) {
+        head = head.slice(BASE.length);
+    }
+    formData.set("headImageUrl", head);
 
     for (var pair of formData.entries()) { // recorremos el form para verificar que contenga los datos necesarios
         console.log(pair[0] + ', ' + pair[1]);
@@ -97,12 +123,12 @@ function buscar(codigo) {
         data = JSON.parse(data);
         $("#idnoticia").val(data.newId);
         $("#titulo").val(data.title.replace(/&quot;/g,'"'));
-        $("#tipo").val(data.categoryId);
-        $("#headImageUrl").val(data.headImageUrl);
+        $("#tipo").val(data.categoryId).trigger('change');
+        $("#headImageUrl").val(BASE + (data.headImageUrl || ""));
         $("#date").val(data.dateOfEvent);
         $("#resumen").val(data.abstract.replace(/&quot;/g,'"'));
         //$("#contenido").val(data.body);
-        CKEDITOR.instances['contenido'].setData(data.body);
+        if (quill) quill.clipboard.dangerouslyPasteHTML(data.body || '');
 
 
     });
@@ -154,5 +180,24 @@ function listar() {
     }).DataTable();
 }
 
+function setCategorias() {
+  $.ajax({url: '../API-REST/controller/category.php?op=listar',type: 'GET',dataType: 'json'})
+  .done(function(resp){
+    console.log('categorias resp:', resp);
+    const $sel = $('#tipo');
+    $sel.empty().append('<option value="">Selecciona ítem</option>');
+    if (Array.isArray(resp) && resp.length) {
+      resp.forEach(c => {
+        $sel.append(`<option value="${c.categoryId}">${c.name}</option>`);
+      });
+    } else {
+      $sel.append('<option value="" disabled>(Sin ítems)</option>');
+    }
+  })
+  .fail(function(xhr){
+    console.error('Error cargando categorías', xhr.status, xhr.responseText);
+    alert('No se pudieron cargar los ítems de navegación.');
+  });
+}
 
 init();

@@ -50,7 +50,7 @@ switch ($_GET["op"]){
 			"newId"=>$rspta["newId"],
 			"title"=>htmlspecialchars_decode($rspta["title"]),
 			"abstract"=>htmlspecialchars_decode($rspta["abstract"]),
-			"content"=>htmlspecialchars_decode($rspta["body"]),
+			"body" => htmlspecialchars_decode($rspta["body"]),
 			"headImageUrl" => htmlspecialchars_decode($rspta["headImageUrl"]),
 			"date" => htmlspecialchars_decode($rspta["date"]),
 			"dateOfEvent" => htmlspecialchars_decode($reg["dateOfEvent"])
