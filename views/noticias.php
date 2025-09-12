@@ -24,7 +24,7 @@
                   <div class="col-md-12">
                       <div class="box">
                         <div class="box-header with-border">
-                              <h1 class="box-title">Noticias y Eventos <button style="margin-left: 7px;" class="btn btn-primary" onclick="mostrarform(true)"><i class="fa fa-plus-circle"></i> Agregar</button></h1>
+                              <h1 class="box-title">Páginas <button style="margin-left: 7px;" class="btn btn-primary" onclick="mostrarform(true)"><i class="fa fa-plus-circle"></i> Agregar</button></h1>
                             <div class="box-tools pull-right">
                             </div>
                         </div>
@@ -35,7 +35,7 @@
                                     <thead>
                                         <th style="width:90px;">Opción</th>
                                         <th>Categoria</th>
-                                        <th>Tipo</th>
+                                        <th>Título</th>
                                         <th>Resumen</th>                           
                                     </thead>
                                     <tbody>
@@ -62,11 +62,10 @@
                                  </div>
 
                                  <div class="form-group col-lg-4 col-md-4 col-sm-4 col-xs-12">
-                                   <label>Tipo:</label>
+                                   <label>Ítem de navegación:</label>
                                    <select class="form-control" id="tipo" name="tipo" required>
-                                    <option value="">Selecciona Tipo</option>
-                                    <option value="1">NOTICIA</option>
-                                    <option value="2">EVENTO</option>
+                                    <option value="">Selecciona ítem</option>
+                                    <!-- opciones se llenarán dinámicamente desde la tabla category -->
                                    </select>
                                  </div>
 
@@ -86,7 +85,8 @@
                                  </div>
 
                                  <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">                                                                  
-                                    <textarea id="contenido" name="contenido" required></textarea>                                                                      
+                                    <div id="editor" style="height: 300px; background:#fff;"></div>
+                                    <textarea id="contenido" name="contenido" hidden></textarea>                                                                      
                                  </div>
 
                                  <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
@@ -109,20 +109,11 @@
   require 'footer.php'  
 ?>
 
-<!-- CK Editor -->
-<script src="../bower_components/ckeditor/ckeditor.js"></script>
-<!-- Bootstrap WYSIHTML5 -->
-<script src="../plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js"></script>
-<script>
-  $(function () {
-    // Replace the <textarea id="editor1"> with a CKEditor
-    // instance, using default configuration.
-    CKEDITOR.replace('contenido')
-    //bootstrap WYSIHTML5 - text editor
-    $('.textarea').wysihtml5()
-  })
-</script>
+<!-- Quill -->
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 
+<script src="../env.js"></script>
 <script type="text/javascript" src="scripts/noticias.js"></script>
 
 <?php

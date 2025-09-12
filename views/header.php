@@ -135,7 +135,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
             <li><a href="contactos.php"><i style="margin-right: 5px;" class="far fa-circle"></i><span> Contactos</span></a></li>
             <li><a href="galeria.php"><i style="margin-right: 5px;" class="far fa-circle"></i><span> Galería</span></a></li>
             <li><a href="usuarios.php"><i style="margin-right: 5px;" class="far fa-circle"></i><span> Usuarios</span></a></li>
-            <li><a href="noticias.php"><i style="margin-right: 5px;" class="far fa-circle"></i><span> Noticias y Eventos</span></a></li>
+            <li><a href="noticias.php"><i style="margin-right: 5px;" class="far fa-circle"></i><span> Páginas</span></a></li>
 
 
 
