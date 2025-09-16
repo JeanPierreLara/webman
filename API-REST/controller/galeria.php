@@ -1,70 +1,101 @@
 <?php
-
 header('Access-Control-Allow-Origin: *');
 header("Access-Control-Allow-Headers: X-Requested-With, Content-Type, Accept, Origin");
 
+require_once "../config/global.php";
 require_once "../model/Galeria.php";
 
-$galeria=new Galeria();
+$galeria = new Galeria();
 
-$galleryId=isset($_POST["galleryId"])? limpiarCadena($_POST["galleryId"]):"";
-$fileName=isset($_POST["fileName"])? limpiarCadena($_POST["fileName"]):"";
-$path=isset($_POST["path"])? limpiarCadena($_POST["path"]):"";
-$url=isset($_POST["url"])? limpiarCadena($_POST["url"]):"";
-$file=isset($_POST["file"])? limpiarCadena($_POST["file"]):"";
+$galleryId = isset($_POST["galleryId"]) ? limpiarCadena($_POST["galleryId"]) : "";
+$fileName  = isset($_POST["fileName"])  ? limpiarCadena($_POST["fileName"])  : "";
+$type      = isset($_POST["type"])      ? limpiarCadena($_POST["type"])      : "image";
+$thumbData = isset($_POST["thumbData"]) ? $_POST["thumbData"] : null;
 
-switch ($_GET["op"]){
+$op = isset($_GET['op']) ? $_GET['op'] : '';
 
-	case 'registrar':
+switch ($op) {
 
-		if(!file_exists($_FILES['file']['tmp_name']) || !is_uploaded_file($_FILES['file']['tmp_name'])) // si el archivo no esta cargo o no existe
-		{
-			$file="";
-			echo  "no se pudo actualizar la foto"; 
-		}
-		else
-		{
-			$ext = explode(".", $_FILES["file"]["name"]); //  obtenemos la extencion de la foto
-			$imagen = $fileName . '.' . end($ext); // la variable foto toma un nuevo nombre.extension
-			move_uploaded_file($_FILES["file"]["tmp_name"], "../../assets/galeria/" . $imagen); // mover a la capeta files del servidor con un nombre diferente
+  case 'registrar':
+    if (!isset($_FILES['file']) || !is_uploaded_file($_FILES['file']['tmp_name'])) {
+      echo "Archivo no recibido"; exit;
+    }
 
-			$rspta=$galeria->registrar($imagen,"assets/galeria/","https://municipalidad-ongon.imbamanager.com/assets/galeria/".$imagen);
-			echo $rspta ? "true":"false";
-		}
+    $original  = $_FILES["file"]["name"];
+    $ext       = strtolower(pathinfo($original, PATHINFO_EXTENSION));
+    $mime      = $_FILES["file"]["type"];
+    $size      = (int)$_FILES["file"]["size"];
 
-	break;
+    if ($fileName === '') $fileName = pathinfo($original, PATHINFO_FILENAME);
+    $safe = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $fileName);
 
-	case 'listar':
+    if ($type === 'video') {
+      if ($size > 10 * 1024 * 1024) { echo "El video supera 10MB"; exit; }
 
-		$rspta=$galeria->listar();
- 		$data= Array();
- 		while ($reg=$rspta->fetch_object()){
- 			$data[]=array(
-       			"0"=>$reg->galleryId,
-       			"1"=>$reg->name,
-				"2"=>$reg->path,
-				"3"=>$reg->url
- 			);
- 		}
- 		echo json_encode($data);
+      $filenameFinal = $safe . '.' . $ext;
+      $videoDir = "../../assets/videos/";
+      if (!is_dir($videoDir)) { @mkdir($videoDir, 0775, true); }
+      move_uploaded_file($_FILES["file"]["tmp_name"], $videoDir . $filenameFinal);
 
-	break;
+      $publicUrl = BASE_URL . "/assets/videos/" . $filenameFinal;
 
-	case 'eliminar':
+      $thumbUrl = null;
+      if (!empty($thumbData) && strpos($thumbData,'base64,') !== false) {
+        $thumbDir = "../../assets/thumbs/";
+        if (!is_dir($thumbDir)) { @mkdir($thumbDir, 0775, true); }
+        $thumbName = $safe . ".jpg";
+        $binary = base64_decode(explode(',', $thumbData, 2)[1]);
+        file_put_contents($thumbDir . $thumbName, $binary);
+        $thumbUrl = BASE_URL . "/assets/thumbs/" . $thumbName;
+      }
 
-		$fileNameExtension = $_POST["fileNameExtension"];
-		unlink("../../assets/galeria/".$fileNameExtension);
-		$rspta=$galeria->eliminar($galleryId);
-		echo $rspta ? "true":"false";
-	
-	break;
+      $ok = $galeria->registrar($filenameFinal, "assets/videos/", $publicUrl, "video", $mime, $size, $thumbUrl);
+      echo $ok ? "true" : "false";
+      exit;
+    }
 
-	case 'cambiarNombre':
-		$rspta=$galeria->cambiarNombre($galleryId,$fileName);
-		echo $rspta ? "true":"false";
-	
-	break;
+    $filenameFinal = $safe . '.' . $ext;
+    $imgDir = "../../assets/galeria/";
+    if (!is_dir($imgDir)) { @mkdir($imgDir, 0775, true); }
+    move_uploaded_file($_FILES["file"]["tmp_name"], $imgDir . $filenameFinal);
 
+    $publicUrl = BASE_URL . "/assets/galeria/" . $filenameFinal;
+    $ok = $galeria->registrar($filenameFinal, "assets/galeria/", $publicUrl, "image", $mime, $size, null);
+    echo $ok ? "true" : "false";
+    exit;
 
+  case 'listar':
+    header('Content-Type: application/json; charset=utf-8');
+    $rs = $galeria->listar();
+    $out = [];
+    while ($reg = $rs->fetch_object()) {
+      $out[] = [$reg->galleryId, $reg->name, $reg->path, $reg->url, $reg->type, $reg->thumb_url];
+    }
+    echo json_encode($out);
+    exit;
+
+  case 'eliminar':
+    $fileNameExtension = $_POST["fileNameExtension"] ?? '';
+    $type = $_POST["type"] ?? 'image';
+
+    if ($type === 'video') {
+      @unlink("../../assets/videos/".$fileNameExtension);
+      $safeBase = preg_replace('/\.[^.]+$/', '', $fileNameExtension);
+      @unlink("../../assets/thumbs/".$safeBase.".jpg");
+    } else {
+      @unlink("../../assets/galeria/".$fileNameExtension);
+    }
+    $ok = $galeria->eliminar($galleryId);
+    echo $ok ? "true" : "false";
+    exit;
+
+  case 'cambiarNombre':
+    $ok = $galeria->cambiarNombre($galleryId,$fileName);
+    echo $ok ? "true" : "false";
+    exit;
+
+  default:
+    http_response_code(400);
+    echo "op inválida";
+    exit;
 }
-?>
